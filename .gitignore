@@ -1,0 +1,18 @@
+# the built binary
+/chronic-refill-reminder
+/chronic-refill-reminder.exe
+
+# the register — this is health data about named people, never commit it
+*-data.json
+*-data.json.tmp-*
+refill-worklist.csv
+
+# scratch space for a build or a test run
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

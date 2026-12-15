@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Chronic Refill Reminder · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Chronic Refill Reminder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Pharmacy · India and the Philippines</p>
+    <h1>Refill timing for chronic patients, worked out from what you dispensed</h1>
+    <p class="lede">Count the quantity against the regimen, see who runs out this week, and prepare the message. This tool sends nothing: it drafts the reminder and hands you a link to send from your own phone.</p>
+    <div class="who">
+      <span class="pill">Independent pharmacies</span>
+      <span class="pill reg">DPDP Act 2023 · RA 10173</span>
+      <span class="pill">Runs on your machine · nothing is sent anywhere</span>
+    </div>
+  </section>
+
+  <div class="scopeline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to plan the week</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <p class="clinline" id="clinline">This is a <strong>supply-timing</strong> register. It is not medical advice, it states no dose to any patient, and it makes no judgement about whether anything may be dispensed — <strong>a prescription requirement is yours</strong>, as the pharmacist, and nothing here checks or replaces one.</p>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="calls" aria-pressed="true">Today's refill calls</button>
+    <button type="button" data-tab="sale" aria-pressed="false">Record a sale</button>
+    <button type="button" data-tab="patients" aria-pressed="false">Patients</button>
+    <button type="button" data-tab="calc" aria-pressed="false">Days-of-supply calculator</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── today's calls ───────── -->
+  <section class="card panel" id="panel-calls">
+    <h2>Who is running out</h2>
+    <div class="counts" id="counts"></div>
+
+    <h3 class="sub">To contact now <span class="hint">ran out, or runs out within your reminder lead</span></h3>
+    <div id="calling"></div>
+    <p class="empty" id="calling-empty" hidden>Nobody to contact on this date. Record a sale, or look ahead with the date above.</p>
+
+    <h3 class="sub">Everything on the register, soonest first</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board">
+        <thead>
+          <tr><th>Status</th><th>Patient</th><th>Medicine</th><th>Regimen</th><th>Dispensed</th><th class="num">Days</th><th>Runs out</th><th>Reminder</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>Nothing on the register yet.</p>
+
+    <h3 class="sub">Supplies with no run-out date</h3>
+    <p class="hint">These cannot be counted, so this tool gives them no date. It will not guess one: a reminder built on a made-up date tells a patient their medicine runs out on a day it does not.</p>
+    <div id="unknowns"></div>
+    <p class="empty" id="unknowns-empty" hidden>None — every supply on the register can be counted.</p>
+  </section>
+
+  <!-- ───────── record a sale ───────── -->
+  <section class="card panel" id="panel-sale" hidden>
+    <h2>Record a sale</h2>
+    <p class="hint">What was actually handed over, and how it is to be taken. The run-out date is worked out from the quantity you dispensed, not from what was prescribed.</p>
+
+    <div class="field">
+      <label for="s-patient">Patient</label>
+      <select id="s-patient"></select>
+    </div>
+
+    <div class="row3">
+      <div class="field">
+        <label for="s-molecule">Medicine <span class="hint">generic name</span></label>
+        <div class="inp"><input type="text" id="s-molecule" placeholder="Amlodipine"></div>
+      </div>
+      <div class="field">
+        <label for="s-strength">Strength <span class="hint">part of the identity</span></label>
+        <div class="inp"><input type="text" id="s-strength" placeholder="5 mg"></div>
+      </div>
+      <div class="field">
+        <label for="s-unit">Counted in</label>
+        <select id="s-unit"></select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="s-brand">Brand on the box <span class="hint">optional; not part of the supply's identity</span></label>
+        <div class="inp"><input type="text" id="s-brand" placeholder="Amlogard"></div>
+      </div>
+      <div class="field">
+        <label for="s-prescriber">Prescribed by <span class="hint">optional, your own record</span></label>
+        <div class="inp"><input type="text" id="s-prescriber"></div>
+      </div>
+    </div>
+
+    <h3 class="sub">How it is to be taken</h3>
+    <label class="tick"><input type="checkbox" id="s-prn"> Taken as needed (PRN) — there is no fixed schedule</label>
+    <div class="field" id="s-prn-note-field" hidden>
+      <label for="s-prn-note">The instruction, in your words <span class="hint">recorded as text; never counted on</span></label>
+      <div class="inp"><input type="text" id="s-prn-note" placeholder="one when the pain is bad, up to three a day"></div>
+    </div>
+
+    <div id="s-schedule">
+      <p class="hint">Leave the first line blank unless the dose changes part-way through — "two a day for a week, then one a day".</p>
+      <div class="steprow">
+        <div class="field">
+          <label for="s-dose1">First dose <span class="hint">½, 1/2 and 0.5 all work</span></label>
+          <div class="inp"><input type="text" id="s-dose1" placeholder="2"></div>
+        </div>
+        <div class="field">
+          <label for="s-times1">Times a day</label>
+          <div class="inp"><input type="number" id="s-times1" min="1" max="24" step="1"></div>
+        </div>
+        <div class="field">
+          <label for="s-days1">For how many days</label>
+          <div class="inp"><input type="number" id="s-days1" min="1" max="3650" step="1"></div>
+        </div>
+      </div>
+      <div class="steprow">
+        <div class="field">
+          <label for="s-dose2">Then, ongoing <span class="hint">the maintenance dose</span></label>
+          <div class="inp"><input type="text" id="s-dose2" placeholder="1"></div>
+        </div>
+        <div class="field">
+          <label for="s-times2">Times a day</label>
+          <div class="inp"><input type="number" id="s-times2" min="1" max="24" step="1" value="1"></div>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <p class="hint ongoing">Runs until the prescriber changes it.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">What was handed over</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="s-qty">Quantity dispensed</label>
+        <div class="inp"><input type="text" id="s-qty" placeholder="30"></div>
+      </div>
+      <div class="field">
+        <label for="s-prescribed">Quantity prescribed <span class="hint">only if it differs — a part fill</span></label>
+        <div class="inp"><input type="text" id="s-prescribed"></div>
+      </div>
+      <div class="field">
+        <label for="s-price">Price <span class="hint" id="s-price-hint"></span></label>
+        <div class="inp"><input type="text" id="s-price" placeholder="120.50"></div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="s-dispensed">Dispensed on</label>
+        <div class="inp"><input type="date" id="s-dispensed"></div>
+      </div>
+      <div class="field">
+        <label for="s-start">Starts taking it on <span class="hint">leave blank unless they told you</span></label>
+        <div class="inp"><input type="date" id="s-start"></div>
+      </div>
+    </div>
+
+    <label class="tick"><input type="checkbox" id="s-rx"> This item needs a valid prescription <span class="hint">your judgement, not this tool's — it only adds "please bring your prescription" to the reminder</span></label>
+
+    <div class="field">
+      <label for="s-note">Note <span class="hint">optional</span></label>
+      <div class="inp"><input type="text" id="s-note"></div>
+    </div>
+
+    <div class="result-primary" id="s-preview">
+      <div class="k">Days of supply</div>
+      <div class="v" id="s-preview-v">—</div>
+      <div class="sub" id="s-preview-sub">Fill in the quantity and the regimen to see the run-out date.</div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="s-save">Record this sale</button>
+      <button class="btn ghost" type="button" id="s-clear">Clear the form</button>
+    </div>
+  </section>
+
+  <!-- ───────── patients ───────── -->
+  <section class="card panel" id="panel-patients" hidden>
+    <h2>Patients</h2>
+    <div class="tablewrap">
+      <table class="breakdown" id="patients">
+        <thead><tr><th>Ref</th><th>Patient</th><th>Phone</th><th>Consent</th><th class="num">Supplies</th><th class="num">Points</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="patients-empty" hidden>No patients yet. Add one below.</p>
+
+    <h3 class="sub" id="p-heading">Add a patient</h3>
+    <p class="hint">A pharmacy's repeat list is health data about identified people. Ask before you record anyone, tell them what you keep and why, and write down how you asked — that record is what the <span id="p-law">Digital Personal Data Protection Act, 2023</span> expects you to have. This tool does not write your consent wording for you.</p>
+
+    <div class="row2">
+      <div class="field">
+        <label for="p-name">Name</label>
+        <div class="inp"><input type="text" id="p-name"></div>
+      </div>
+      <div class="field">
+        <label for="p-phone">Phone <span class="hint">a local number is fine</span></label>
+        <div class="inp"><input type="text" id="p-phone" placeholder="98765 43210"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="p-market">Market <span class="hint">sets the currency and the statute named</span></label>
+        <select id="p-market"></select>
+      </div>
+      <div class="field">
+        <label for="p-note">Counter note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="p-note" placeholder="son collects"></div>
+      </div>
+    </div>
+
+    <h4 class="sub2">Consent to be reminded</h4>
+    <label class="tick"><input type="checkbox" id="p-given"> The patient agreed to be contacted about refills</label>
+    <div class="row2">
+      <div class="field">
+        <label for="p-given-on">Agreed on</label>
+        <div class="inp"><input type="date" id="p-given-on"></div>
+      </div>
+      <div class="field">
+        <label for="p-notice-on">Told what you keep and why, on <span class="hint">consent without notice is not consent</span></label>
+        <div class="inp"><input type="date" id="p-notice-on"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Channels they agreed to <span class="hint">agreeing to a call is not agreeing to a message</span></label>
+      <div class="toggles" id="p-channels"></div>
+    </div>
+    <div class="field">
+      <label for="p-evidence">How you took it, and where that record is <span class="hint">your own note</span></label>
+      <div class="inp"><input type="text" id="p-evidence" placeholder="signed slip in the consent folder"></div>
+    </div>
+    <div class="field">
+      <label for="p-withdrawn">Withdrawn on <span class="hint">from this date nothing is prepared for them</span></label>
+      <div class="inp"><input type="date" id="p-withdrawn"></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="p-save">Save patient</button>
+      <button class="btn ghost" type="button" id="p-new">New patient</button>
+    </div>
+
+    <div id="p-detail"></div>
+  </section>
+
+  <!-- ───────── calculator ───────── -->
+  <section class="card panel" id="panel-calc" hidden>
+    <h2>Days-of-supply calculator</h2>
+    <p class="hint">The same computation the worklist uses, with nothing recorded. Useful at the counter: "how long will this last?"</p>
+
+    <div class="row3">
+      <div class="field">
+        <label for="c-qty">Quantity</label>
+        <div class="inp"><input type="text" id="c-qty" value="30"></div>
+      </div>
+      <div class="field">
+        <label for="c-unit">Counted in</label>
+        <select id="c-unit"></select>
+      </div>
+      <div class="field">
+        <label for="c-start">Starting on</label>
+        <div class="inp"><input type="date" id="c-start"></div>
+      </div>
+    </div>
+
+    <label class="tick"><input type="checkbox" id="c-prn"> Taken as needed (PRN)</label>
+
+    <div id="c-schedule">
+      <div class="steprow">
+        <div class="field">
+          <label for="c-dose1">First dose <span class="hint">optional, for a dose change</span></label>
+          <div class="inp"><input type="text" id="c-dose1"></div>
+        </div>
+        <div class="field">
+          <label for="c-times1">Times a day</label>
+          <div class="inp"><input type="number" id="c-times1" min="1" max="24" step="1"></div>
+        </div>
+        <div class="field">
+          <label for="c-days1">For how many days</label>
+          <div class="inp"><input type="number" id="c-days1" min="1" max="3650" step="1"></div>
+        </div>
+      </div>
+      <div class="steprow">
+        <div class="field">
+          <label for="c-dose2">Then, ongoing</label>
+          <div class="inp"><input type="text" id="c-dose2" value="1"></div>
+        </div>
+        <div class="field">
+          <label for="c-times2">Times a day</label>
+          <div class="inp"><input type="number" id="c-times2" min="1" max="24" step="1" value="1"></div>
+        </div>
+        <div class="field"><label>&nbsp;</label><p class="hint ongoing">Runs on.</p></div>
+      </div>
+    </div>
+
+    <div class="result-primary">
+      <div class="k">Days of supply</div>
+      <div class="v" id="c-v">—</div>
+      <div class="sub" id="c-sub"></div>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown" id="c-legs">
+        <thead><tr><th>From</th><th>To</th><th class="num">Days</th><th class="num">A day</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── settings & data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings</h2>
+
+    <h3 class="sub">Your pharmacy</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="d-name">Name <span class="hint">appears in every message</span></label>
+        <div class="inp"><input type="text" id="d-name"></div>
+      </div>
+      <div class="field">
+        <label for="d-market">Market</label>
+        <select id="d-market"></select>
+      </div>
+      <div class="field">
+        <label for="d-phone">Your phone <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="d-phone"></div>
+      </div>
+    </div>
+
+    <h3 class="sub">When a reminder becomes due</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="d-lead">Reminder lead <span class="hint">days before run-out</span></label>
+        <div class="inp has-suf"><input type="number" id="d-lead" min="0" max="365" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="d-horizon">Planning horizon <span class="hint">how much further to show</span></label>
+        <div class="inp has-suf"><input type="number" id="d-horizon" min="0" max="365" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="d-grace">Overdue grace <span class="hint">after this, counted as lapsed</span></label>
+        <div class="inp has-suf"><input type="number" id="d-grace" min="0" max="365" step="1"><span class="suf">days</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub">What the message says</h3>
+    <div class="field">
+      <label>Wording</label>
+      <div class="seg" id="d-style">
+        <button type="button" data-style="discreet" aria-pressed="true">Discreet — does not name the medicine</button>
+        <button type="button" data-style="named" aria-pressed="false">Names the medicine</button>
+      </div>
+      <p class="hint">The name of a maintenance medicine tells anyone who reads the message what the patient is treated for. An SMS passes through a carrier; a WhatsApp message sits on whatever handset picks the phone up. Discreet is the default for that reason.</p>
+    </div>
+    <label class="tick"><input type="checkbox" id="d-points-in-msg"> Put the patient's loyalty balance in the message</label>
+    <div class="field">
+      <label for="d-extra">Your own closing line <span class="hint">optional</span></label>
+      <div class="inp"><input type="text" id="d-extra" placeholder="We open at 9 on Sundays."></div>
+      <p class="hint">Checked against the same line this tool holds itself to: a closing line that tells a patient what to take, or not to stop, is refused.</p>
+    </div>
+    <div class="msgpreview">
+      <div class="k">A message would read</div>
+      <p id="d-preview"></p>
+    </div>
+
+    <h3 class="sub">Loyalty points</h3>
+    <label class="tick"><input type="checkbox" id="d-loyalty-on"> Run a points scheme</label>
+    <div class="row3">
+      <div class="field">
+        <label for="d-per-fill">Points per fill</label>
+        <div class="inp"><input type="number" id="d-per-fill" min="0" max="100000" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="d-per-unit">Points per whole <span id="d-per-unit-cur">rupee</span></label>
+        <div class="inp"><input type="number" id="d-per-unit" min="0" max="100000" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="d-ontime">On-time bonus <span class="hint">collected before running out</span></label>
+        <div class="inp"><input type="number" id="d-ontime" min="0" max="100000" step="1"></div>
+      </div>
+    </div>
+    <p class="hint">Points are whole numbers and are never divided. The paise or centavos of a fill earn nothing rather than a fraction of a point, so a balance of a hundred fills is exact.</p>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="d-save">Save settings</button>
+      <a class="btn ghost" id="d-export" href="api/worklist.csv">Download the worklist (CSV)</a>
+    </div>
+
+    <h3 class="sub">Where your data is, and who can read it</h3>
+    <div class="note">
+      <p>Everything is in one file on this machine:</p>
+      <p><code id="data-file-full"></code></p>
+      <p>It is written readable by <strong>the user account that runs this tool, and nobody else on the machine</strong>. Anyone with administrator or root access to this machine, or to a backup of it, can also read it — that is the whole list. The tool makes <strong>no outbound network call of any kind</strong>: no messaging gateway, no account, no telemetry, no update check.</p>
+      <p>There is <strong>no diagnosis field anywhere in this tool</strong>. Counting tablets against a dose does not need one, and a field that is not collected cannot leak. Nothing this tool prints to its terminal names a patient or a medicine, and the CSV export has a fixed filename that carries neither.</p>
+      <p>A patient may withdraw consent at any time, and may ask you to erase what you hold. <strong>Erase</strong> on the patients tab removes the record, every fill under it and every reminder record — not a flag that hides the row.</p>
+    </div>
+
+    <h3 class="sub">What this tool will not do</h3>
+    <div class="note">
+      <p>It will not send a message. It prepares the text and a link that opens <em>your</em> WhatsApp or messaging app, on <em>your</em> device, for you to read and press send. A reminder is marked <strong>prepared</strong> by the tool and <strong>sent</strong> only when you tick to say you sent it.</p>
+      <p>It will not tell a patient to keep taking anything, will not state or suggest a dose, and will not say medicine has been reserved or will be handed over. It holds no list of which medicines need a prescription and makes no judgement about it: where you mark an item as needing one, the reminder says to bring it.</p>
+      <p>It will not guess a run-out date. An as-needed medicine, a missing quantity or an incomplete regimen is reported as unknown, with the reason.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Supply timing only · not medical advice</span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

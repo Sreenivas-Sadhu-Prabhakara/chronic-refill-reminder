@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Chronic Refill Reminder · Open MSME</title>
+<meta name="description" content="A free, single-binary refill-timing register for an independent pharmacy in India or the Philippines. Works out days of supply from the quantity dispensed against the regimen, shows who runs out this week, and prepares the reminder for the pharmacist to send from their own phone. It sends nothing, it guesses no date, and it gives no medical advice.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Chronic Refill Reminder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Pharmacy · India and the Philippines</p>
+    <h1>Refill timing for chronic patients, worked out from what you dispensed</h1>
+    <p class="lede">A pharmacy does not lose a hypertension patient to a competitor down the road. It loses them to the Tuesday nobody remembered to call. This counts the quantity you handed over against the regimen it was handed over on, tells you who runs out this week, and writes the reminder — for you to send, from your own phone.</p>
+    <div class="who">
+      <span class="pill">Independent pharmacies</span>
+      <span class="pill reg">DPDP Act 2023 · RA 10173</span>
+      <span class="pill">One binary · runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+
+    <p><strong>It counts.</strong> On a sale you record what was actually handed over — the medicine, the strength, the quantity, and how it is to be taken. The tool works out how many whole days that quantity covers and the date the patient runs out. Half a tablet twice a day, one and a half once a day, two a day for a week and then one: all of it is exact integer arithmetic on thousandths of a tablet, so a fraction never rounds a date into the wrong day.</p>
+
+    <p><strong>It refuses to guess.</strong> Some supplies cannot be counted. An inhaler taken as needed lasts as long as the patient needs it, which nobody at the counter knows. Those appear in their own list, with the reason, and with <em>no date at all</em> — not a plausible one. A reminder built on a made-up run-out date tells a patient their medicine runs out on a day it does not, and that is worse than no reminder.</p>
+
+    <p><strong>It prepares. It does not send.</strong> There is no messaging gateway in this program and no outbound network connection of any kind. A prepared reminder is a block of text and a link — <code>wa.me</code> or <code>sms:</code> — that opens <em>your</em> WhatsApp or messaging app, on <em>your</em> device, with the message already typed, for you to read and press send. The worklist records "prepared" when the tool drafts one, and "sent" only when a person ticks to say they sent it. Nothing here will ever show a reminder as sent when nothing was sent.</p>
+
+    <p><strong>It stacks a refill instead of restarting the clock.</strong> A patient who collects a week early still has a week in hand, so the new supply starts the day the old one ends. A tool that reset the clock to the collection date would start reminding your best patients a week too soon, every time, for ever. And when somebody comes back late, the days they were without it are counted and shown — that is the churn you are trying to see coming.</p>
+
+    <p><strong>It keeps a simple points scheme.</strong> A flat award per fill, points per whole rupee or peso spent, and a bonus for collecting before running out — which is the behaviour the scheme is actually for. All of it in whole numbers. The paise or centavos of a fill earn nothing rather than a fraction of a point, so a balance made of a hundred fills is exact.</p>
+
+    <h2>A worked example</h2>
+    <p>Half a tablet twice a day is one tablet a day, so thirty tablets is thirty days — and the run-out date is the day <em>after</em> the last covered day:</p>
+<pre>Amlodipine 5 mg · half a tablet twice a day · 30 tablets · dispensed 1 February
+  half a tablet twice a day   =  1 tablet a day
+  30 tablets / 1 a day        =  30 whole days
+  covers                         1 Feb .. 2 Mar
+  runs out                       3 Mar
+  reminder due (7-day lead)      24 Feb</pre>
+
+    <p>A dose that changes part-way through is walked step by step:</p>
+<pre>30 tablets · two a day for 7 days, then one a day · from 1 January
+  step 1   7 days x 2 a day  = 14 tablets    1 Jan .. 7 Jan
+  step 2   16 left / 1 a day = 16 days       8 Jan .. 23 Jan
+  23 days of supply, runs out 24 January, nothing left over</pre>
+
+    <p>When the quantity does not divide evenly, the remainder is reported rather than rounded in either direction. Rounding up promises a day of cover that is not in the packet; rounding the remainder away loses the tablets the patient can see in the strip:</p>
+<pre>30 tablets · two tablets twice a day (4 a day) · from 1 January
+  7 whole days = 28 tablets                  1 Jan .. 7 Jan
+  2 tablets left — half of the eighth day's four
+  runs out 8 January, with a part day reported</pre>
+
+    <p>And where it cannot be counted, it says so:</p>
+<pre>Salbutamol 100 mcg · as needed · 200 doses
+  days of supply:  unknown
+  reason:          taken as needed, so how long it lasts depends on how often
+                   the patient needs it — this tool will not guess a run-out date</pre>
+
+    <p>Two strengths of the same molecule are two supplies on two clocks. A patient stepped up from 5 mg to 10 mg has forty-four tablets in the house and <em>two</em> run-out dates; adding them together and dividing by one daily dose would produce a single confident date that is wrong for both. The tool keeps them apart, and normalises "5 mg", "5mg" and "5 MG" into one supply so a typing difference does not split a clock in three.</p>
+
+    <h2>Who it's for</h2>
+    <p>Independent pharmacies and drugstores in <strong>India</strong> and the <strong>Philippines</strong> — the single-counter shop where the person who dispenses is also the person who would make the call. It is built around maintenance medicine: hypertension, diabetes, thyroid, lipids, anything taken every day for years, where running out is a thing that happens on a Tuesday because nobody counted.</p>
+
+    <h2>Where the line is, and why it is drawn there</h2>
+    <div class="note">
+      <p><strong>This is a supply-timing register. It is not medical advice and it is not a dispensing system.</strong> It knows how many tablets you handed over and how often they are taken. That is all it knows, and the wording of every message it prepares is held to it.</p>
+      <p>A prepared message <strong>never</strong> tells a patient to keep taking anything or not to stop; <strong>never</strong> states, suggests or confirms a dose; <strong>never</strong> says the pharmacy has reserved anything or will dispense anything; and <strong>never</strong> names a condition. It says one thing: our record says the supply we gave you runs to about this date, and we are here if you want more. It also says plainly that it is not the place for a health question, and how to stop the messages.</p>
+      <p>That is not a style guide — it is a list of phrases checked in code, and the pharmacy's own closing line is checked against the same list. A closing line reading "please keep taking your tablets" is <em>refused</em> at the form.</p>
+      <p><strong>Whether a medicine may be dispensed at all is yours.</strong> This tool holds no schedule of which medicines need a prescription, makes no judgement about it, and will never nudge anyone towards handing something over without one. Where you mark an item as needing a prescription, the reminder says "please bring your prescription, as this item needs one" — and that is the only thing it has to say on the subject.</p>
+    </div>
+
+    <h2>Patient data: what the law here is actually called</h2>
+
+    <h3>India — the Digital Personal Data Protection Act, 2023</h3>
+    <p>A pharmacy's repeat list is personal data about identified people, and this Act governs its processing. Under it the pharmacy is a <strong>Data Fiduciary</strong> and the patient a <strong>Data Principal</strong>. The Act requires a <strong>notice</strong> telling the person what is being collected and for what purpose, and <strong>consent</strong> that is free, specific, informed, unconditional and unambiguous, given by a clear affirmative action. A person may <strong>withdraw consent</strong>, and withdrawing it is to be as easy as giving it was; they may also seek <strong>erasure</strong> of their data.</p>
+    <p>Note one thing that surprises people: the DPDP Act does <strong>not</strong> carve out a separate "sensitive" category the way some other regimes do — health data is personal data and the same obligations apply. The older <strong>Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011</strong>, made under the Information Technology Act, 2000, <em>do</em> classify medical records and physical or mental health condition as sensitive personal data. How the two fit together depends on what has been brought into force and what has been superseded, and that has been moving — <strong>check the current position</strong> rather than taking a date from this page.</p>
+
+    <h3>Philippines — the Data Privacy Act of 2012 (Republic Act No. 10173)</h3>
+    <p>Here the law is explicit about health. <strong>Section 3</strong> of RA 10173 defines <strong>sensitive personal information</strong> to include information about an individual's <strong>health</strong>. <strong>Section 13</strong> provides that the processing of sensitive personal information is prohibited except in the cases it lists — the first of which is that the <strong>data subject has given consent, specific to the purpose, prior to the processing</strong>. Section 12 sets out the criteria for lawful processing of ordinary personal information. Consent under the Act is a freely given, specific, informed indication of will, and it must be <strong>evidenced by written, electronic or recorded means</strong>. The <strong>National Privacy Commission</strong> administers the Act and its Implementing Rules and Regulations, and has its own requirements for personal information controllers — check whether yours apply to you.</p>
+
+    <h3>What this tool does about it</h3>
+    <ul>
+      <li><strong>It will not prepare a reminder without recorded consent.</strong> No consent, or consent withdrawn: the patient still appears on the worklist, because their medicine really does run out and you need to know — but there is no drafted message and no link, and the row says which it is.</li>
+      <li><strong>Consent is recorded per channel.</strong> Agreeing to a phone call is not agreeing to a WhatsApp message. A link is only ever built for a channel the patient actually agreed to.</li>
+      <li><strong>The notice date is recorded separately from the consent date</strong>, because consent without notice is not consent.</li>
+      <li><strong>Withdrawal stops everything from that date</strong>, and offers erasure.</li>
+      <li><strong>Erase really erases</strong> — the patient record, every fill under it and every reminder record, out of the file. Not a flag that hides the row.</li>
+      <li><strong>This tool does not write your consent wording.</strong> The words that satisfy a statute are not something a tool can hand out. It records <em>how</em> you took consent and where that record is kept, in your own words.</li>
+    </ul>
+
+    <h2>Prescription requirements are yours, not this tool's</h2>
+    <p>In <strong>India</strong>, the <strong>Drugs and Cosmetics Act, 1940</strong> and the <strong>Drugs and Cosmetics Rules, 1945</strong> govern which medicines may be sold only against a prescription — the Schedule H, Schedule H1 and Schedule X categories — and Schedule H1 carries its own obligation to record the prescriber, the patient, the drug and the quantity in a separate register, kept for three years. In the <strong>Philippines</strong>, prescription requirements and the conduct of a pharmacy sit under the <strong>Food and Drug Administration Act of 2009 (Republic Act No. 9711)</strong> and the <strong>Philippine Pharmacy Act (Republic Act No. 10918)</strong>, with the <strong>Generics Act of 1988 (Republic Act No. 6675)</strong> governing how a prescription is written.</p>
+    <p><strong>None of that is implemented here, and none of it is checked here.</strong> This tool ships no drug schedule and no classification of any medicine, because which schedule a product falls in is a question for the current rules and your own licence, not for a tool. The only thing it carries is a tick box you set yourself, and all that tick box does is add one sentence to a reminder. The Schedule H1 register is a separate statutory record and this is not it.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre># build it once, then run the binary anywhere
+go build -o chronic-refill-reminder .
+./chronic-refill-reminder
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./chronic-refill-reminder -addr 127.0.0.1:8137 -data ~/pharmacy/refills.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start on <strong>Settings &amp; data</strong>: put in your pharmacy's name, which appears in every message, and set the reminder lead. Then add a patient with their consent, and record a sale.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your patients, their consent, what you dispensed and when, and what you recorded about each reminder.</p>
+    <p>It is written with <strong>owner-only permissions (mode 0600)</strong> and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Who can read it is exactly: <strong>the user account that runs the tool, and anyone with administrator or root access to that machine or to a backup of it</strong>. That is the whole list. Back it up by copying that one file, and think about where the copy goes.</p>
+    <p><strong>There is no diagnosis field anywhere in this tool.</strong> Counting tablets against a dose does not need to know what the patient is being treated for, and a field that is not collected cannot be leaked, logged, exported by mistake or asked for by anybody.</p>
+    <p><strong>Nothing this tool prints names a patient or a medicine.</strong> The terminal output is the address, the data file path and a line saying nothing is sent anywhere. There is no request log, because every useful URL in the tool carries somebody's reference in it. Where a patient has to be referred to outside the interface at all, it is by their register reference — <code>p7</code>, not their name.</p>
+    <p><strong>The CSV export has a fixed filename</strong> — <code>refill-worklist.csv</code> — that carries no patient name and no medicine name. A filename travels further than a file does, into a downloads folder, an attachment, a shared print queue; a file called <code>ramesh-metformin.csv</code> has disclosed a condition before anyone opens it. The rows inside do carry names, because a call list without them is useless — which is exactly why the file is yours to look after once you have saved it.</p>
+    <p><strong>No outbound network call of any kind.</strong> No account, no telemetry, no analytics, no update check, no third-party script or font, no messaging gateway. The <code>wa.me</code> and <code>sms:</code> links are addresses in a page that you click; the tool never follows one.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Days of supply, exactly</h3>
+        <p>Integer arithmetic on thousandths of a tablet. Halves, quarters and eighths are exact; a remainder short of a full day is reported as a part day, never rounded into an extra one.</p>
+      </div>
+      <div class="feat">
+        <h3>Unknown stays unknown</h3>
+        <p>As-needed medicine, a missing quantity, an incomplete regimen: listed with the reason and no date. The code cannot produce a date for one of these even if a caller forgets to check.</p>
+      </div>
+      <div class="feat">
+        <h3>Dose changes mid-supply</h3>
+        <p>Two a day for a week and then one, or a taper. The supply is walked step by step and the working is shown, so the date has an explanation beside it.</p>
+      </div>
+      <div class="feat">
+        <h3>Part fills</h3>
+        <p>You had twelve of the thirty on the prescription. The supply is twelve days, not thirty, and the balance still owed rides along on the worklist.</p>
+      </div>
+      <div class="feat">
+        <h3>Strengths kept apart</h3>
+        <p>5 mg and 10 mg of the same molecule are two supplies with two run-out dates. A brand change is not: the same molecule at the same strength continues the same supply.</p>
+      </div>
+      <div class="feat">
+        <h3>Early refills stack</h3>
+        <p>Collected a week early? The new supply starts when the old one ends. Came back late? The days without it are counted and shown.</p>
+      </div>
+      <div class="feat">
+        <h3>Prepared, never sent</h3>
+        <p>The tool drafts and marks prepared. Only a person marks sent. A reminder's record retires automatically when the patient refills and the run-out date moves.</p>
+      </div>
+      <div class="feat">
+        <h3>Discreet by default</h3>
+        <p>The default wording does not name the medicine, because the name of a maintenance medicine is a diagnosis to anyone who reads the message. Naming it is a setting you turn on.</p>
+      </div>
+      <div class="feat">
+        <h3>Consent, per channel</h3>
+        <p>Recorded with its date, the notice date, the channels agreed to and how it was taken. No consent, no prepared message. Withdrawal stops everything and offers erasure.</p>
+      </div>
+      <div class="feat">
+        <h3>Whole-number points</h3>
+        <p>A flat award, points per whole rupee or peso, a bonus for collecting on time. Nothing divides a points total, and money is integer paise or centavos throughout.</p>
+      </div>
+      <div class="feat">
+        <h3>A calculator on its own</h3>
+        <p>"How long will this last?" at the counter, with nothing recorded. The same function the worklist uses, so the two cannot disagree.</p>
+      </div>
+      <div class="feat">
+        <h3>A worklist you can carry</h3>
+        <p>One CSV with the dated supplies and the uncountable ones together, under a fixed filename that says nothing about anybody.</p>
+      </div>
+    </div>
+
+    <h2>Every figure, and what it is based on</h2>
+    <p>A refill reminder is a commercial courtesy, not a statutory obligation, and <strong>no authority in either market publishes a lead time for one</strong>. Every figure below is this tool's own starting point, editable in the interface, and the arithmetic follows your figure once you have set it.</p>
+
+    <details class="assumptions" open>
+      <summary>The numbers</summary>
+      <p><strong>Reminder lead — 7 days.</strong> This tool's own convention. Long enough for the patient to come in, short enough that the message is not forgotten.</p>
+      <p><strong>Planning horizon — a further 14 days.</strong> So a fortnight of calls can be planned on a quiet afternoon instead of only today's.</p>
+      <p><strong>Overdue grace — 30 days.</strong> After this a patient is counted as lapsed rather than called. They are still counted, because how many you are losing is the number the whole tool is for.</p>
+      <p><strong>Loyalty — 10 points a fill, 1 point per whole rupee or peso, 20 for collecting on time.</strong> Entirely arbitrary, and entirely yours to change. There is no industry figure here and this tool does not pretend there is one.</p>
+      <p><strong>Dialling codes — 91 for India, 63 for the Philippines.</strong> The one assumption made about a local number written without a country code, so that a ten-digit number in the pharmacy's book becomes a working link. A trunk zero in front is dropped. Write the number with a <code>+</code> and its country code for anything else, and the tool refuses rather than guesses when it cannot make sense of one.</p>
+      <p><strong>No fee, price or rate of any kind is shipped.</strong> The price of a fill is what you charged, typed in, stored in whole paise or centavos.</p>
+      <p><strong>No drug schedule, no classification, no interaction data, no dose reference.</strong> Deliberately none of it. This tool counts tablets.</p>
+      <p><strong>Where thirds are not exact.</strong> Quantities are held in thousandths of a unit, which makes halves, quarters, eighths and tenths exact. One third of a tablet is not exactly representable and is rounded to the nearest thousandth. No scored tablet breaks into three, so this has never come up in practice; it is written down here rather than left as a surprise.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This tool knows only what you typed in.</strong> A sale you did not record cannot appear, a quantity typed wrongly stays wrong, and a patient who gets tablets from somewhere else as well will run out on a date this tool cannot see. A run-out date is an estimate of when a supply is exhausted <em>if it is taken as recorded</em> — nothing here observes whether it is.</p>
+      <p>It is not medical advice, not a dispensing system, not a prescription record and not a clinical tool. It is connected to no pharmacy chain, no insurer, no government system and no messaging provider. It submits nothing on anybody's behalf and it sends nothing to anybody.</p>
+      <p>Confirm every obligation that applies to you — data protection, prescription requirements, record keeping, and what you may put in a message to a patient — with your own regulator and your own professional body before you act on anything here.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
